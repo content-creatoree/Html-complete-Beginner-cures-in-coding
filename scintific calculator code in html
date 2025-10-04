@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scientific Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #1a2a6c);
+            padding: 20px;
+        }
+        
+        .calculator {
+            width: 100%;
+            max-width: 400px;
+            background: #1e1e2e;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            border: 1px solid #444;
+        }
+        
+        .display {
+            background: #25283d;
+            padding: 30px 20px;
+            text-align: right;
+            position: relative;
+        }
+        
+        .previous-operand {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1.2rem;
+            min-height: 24px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        
+        .current-operand {
+            color: white;
+            font-size: 2.5rem;
+            font-weight: 500;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .buttons-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            padding: 20px;
+            background: #2d325a;
+        }
+        
+        button {
+            border: none;
+            outline: none;
+            cursor: pointer;
+            font-size: 1.2rem;
+            padding: 15px 0;
+            border-radius: 12px;
+            background: #4a4e74;
+            color: white;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        button::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 5px;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.5);
+            opacity: 0;
+            border-radius: 100%;
+            transform: scale(1, 1) translate(-50%);
+            transform-origin: 50% 50%;
+        }
+        
+        button:focus:not(:active)::after {
+            animation: ripple 1s ease-out;
+        }
+        
+        @keyframes ripple {
+            0% {
+                transform: scale(0, 0);
+                opacity: 1;
+            }
+            20% {
+                transform: scale(25, 25);
+                opacity: 1;
+            }
+            100% {
+                opacity: 0;
+                transform: scale(40, 40);
+            }
+        }
+        
+        button:hover {
+            background: #5a5f8d;
+        }
+        
+        button:active {
+            transform: scale(0.95);
+            background: #3a3e64;
+        }
+        
+        .operator {
+            background: #ff9500;
+        }
+        
+        .operator:hover {
+            background: #ffaa33;
+        }
+        
+        .function {
+            background: #a5a5a5;
+            color: #1e1e2e;
+        }
+        
+        .function:hover {
+            background: #d4d4d4;
+        }
+        
+        .equals {
+            background: #ff2d55;
+        }
+        
+        .equals:hover {
+            background: #ff5c77;
+        }
+        
+        .span-two {
+            grid-column: span 2;
+        }
+        
+        .calculator-title {
+            text-align: center;
+            color: white;
+            padding: 15px 0;
+            background: #1a1a2e;
+            font-size: 1.5rem;
+            letter-spacing: 1px;
+        }
+        
+        .history {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.9rem;
+            text-align: right;
+            padding: 5px 20px;
+            min-height: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <div class="calculator-title">Scientific Calculator</div>
+        <div class="display">
+            <div class="history" id="history"></div>
+            <div class="previous-operand" id="previous-operand"></div>
+            <div class="current-operand" id="current-operand">0</div>
+        </div>
+        <div class="buttons-grid">
+            <!-- Row 1 -->
+            <button class="function" data-action="clear">C</button>
+            <button class="function" data-action="delete">⌫</button>
+            <button class="function" data-operation="%">%</button>
+            <button class="function" data-operation="/">÷</button>
+            <button class="function" data-operation="*">×</button>
+            
+            <!-- Row 2 -->
+            <button class="function" data-function="sin">sin</button>
+            <button class="function" data-function="cos">cos</button>
+            <button class="function" data-function="tan">tan</button>
+            <button class="function" data-operation="-">−</button>
+            <button class="function" data-operation="+">+</button>
+            
+            <!-- Row 3 -->
+            <button class="function" data-function="log">log</button>
+            <button class="function" data-function="ln">ln</button>
+            <button class="function" data-function="sqrt">√</button>
+            <button class="function" data-function="pow">x^y</button>
+            <button class="function" data-function="factorial">x!</button>
+            
+            <!-- Row 4 -->
+            <button class="function" data-function="pi">π</button>
+            <button class="function" data-function="e">e</button>
+            <button class="function" data-function="exp">e^x</button>
+            <button class="function" data-function="power2">x²</button>
+            <button class="function" data-function="reciprocal">1/x</button>
+            
+            <!-- Row 5 -->
+            <button class="function" data-function="open-paren">(</button>
+            <button class="function" data-function="close-paren">)</button>
+            <button class="function" data-number>7</button>
+            <button class="function" data-number>8</button>
+            <button class="function" data-number>9</button>
+            
+            <!-- Row 6 -->
+            <button class="function" data-function="arcsin">asin</button>
+            <button class="function" data-function="arccos">acos</button>
+            <button class="function" data-number>4</button>
+            <button class="function" data-number>5</button>
+            <button class="function" data-number>6</button>
+            
+            <!-- Row 7 -->
+            <button class="function" data-function="arctan">atan</button>
+            <button class="function" data-operation=".">.</button>
+            <button class="function" data-number>1</button>
+            <button class="function" data-number>2</button>
+            <button class="function" data-number>3</button>
+            
+            <!-- Row 8 -->
+            <button class="function" data-action="sign">±</button>
+            <button class="function" data-number="0">0</button>
+            <button class="equals" data-action="calculate">=</button>
+        </div>
+    </div>
+
+    <script>
+        class Calculator {
+            constructor(previousOperandTextElement, currentOperandTextElement, historyElement) {
+                this.previousOperandTextElement = previousOperandTextElement;
+                this.currentOperandTextElement = currentOperandTextElement;
+                this.historyElement = historyElement;
+                this.clear();
+            }
+            
+            clear() {
+                this.currentOperand = '0';
+                this.previousOperand = '';
+                this.operation = undefined;
+                this.history = '';
+            }
+            
+            delete() {
+                this.currentOperand = this.currentOperand.toString().slice(0, -1);
+                if (this.currentOperand === '') {
+                    this.currentOperand = '0';
+                }
+            }
+            
+            appendNumber(number) {
+                if (number === '.' && this.currentOperand.includes('.')) return;
+                if (this.currentOperand === '0' && number !== '.') {
+                    this.currentOperand = number.toString();
+                } else {
+                    this.currentOperand = this.currentOperand.toString() + number.toString();
+                }
+            }
+            
+            chooseOperation(operation) {
+                if (this.currentOperand === '') return;
+                if (this.previousOperand !== '') {
+                    this.calculate();
+                }
+                this.operation = operation;
+                this.previousOperand = this.currentOperand;
+                this.currentOperand = '';
+            }
+            
+            calculateScientific(func) {
+                const current = parseFloat(this.currentOperand);
+                if (isNaN(current)) return;
+                
+                let result;
+                switch (func) {
+                    case 'sin':
+                        result = Math.sin(current * Math.PI / 180);
+                        break;
+                    case 'cos':
+                        result = Math.cos(current * Math.PI / 180);
+                        break;
+                    case 'tan':
+                        result = Math.tan(current * Math.PI / 180);
+                        break;
+                    case 'arcsin':
+                        result = Math.asin(current) * 180 / Math.PI;
+                        break;
+                    case 'arccos':
+                        result = Math.acos(current) * 180 / Math.PI;
+                        break;
+                    case 'arctan':
+                        result = Math.atan(current) * 180 / Math.PI;
+                        break;
+                    case 'log':
+                        result = Math.log10(current);
+                        break;
+                    case 'ln':
+                        result = Math.log(current);
+                        break;
+                    case 'sqrt':
+                        result = Math.sqrt(current);
+                        break;
+                    case 'power2':
+                        result = Math.pow(current, 2);
+                        break;
+                    case 'pow':
+                        this.previousOperand = this.currentOperand;
+                        this.operation = '^';
+                        this.currentOperand = '';
+                        return;
+                    case 'factorial':
+                        result = this.factorial(current);
+                        break;
+                    case 'exp':
+                        result = Math.exp(current);
+                        break;
+                    case 'reciprocal':
+                        result = 1 / current;
+                        break;
+                    case 'pi':
+                        this.currentOperand = Math.PI.toString();
+                        return;
+                    case 'e':
+                        this.currentOperand = Math.E.toString();
+                        return;
+                    case 'open-paren':
+                        this.currentOperand = '(' + this.currentOperand;
+                        return;
+                    case 'close-paren':
+                        this.currentOperand = this.currentOperand + ')';
+                        return;
+                    default:
+                        return;
+                }
+                
+                this.currentOperand = result.toString();
+                this.history = `${func}(${current}) = ${this.currentOperand}`;
+                this.updateHistory();
+            }
+            
+            factorial(n) {
+                if (n < 0) return NaN;
+                if (n === 0 || n === 1) return 1;
+                let result = 1;
+                for (let i = 2; i <= n; i++) {
+                    result *= i;
+                }
+                return result;
+            }
+            
+            toggleSign() {
+                this.currentOperand = (parseFloat(this.currentOperand) * -1).toString();
+            }
+            
+            calculate() {
+                let computation;
+                const prev = parseFloat(this.previousOperand);
+                const current = parseFloat(this.currentOperand);
+                if (isNaN(prev) || isNaN(current)) return;
+                
+                switch (this.operation) {
+                    case '+':
+                        computation = prev + current;
+                        break;
+                    case '-':
+                        computation = prev - current;
+                        break;
+                    case '*':
+                        computation = prev * current;
+                        break;
+                    case '×':
+                        computation = prev * current;
+                        break;
+                    case '/':
+                        computation = prev / current;
+                        break;
+                    case '÷':
+                        computation = prev / current;
+                        break;
+                    case '^':
+                        computation = Math.pow(prev, current);
+                        break;
+                    case '%':
+                        computation = prev % current;
+                        break;
+                    default:
+                        return;
+                }
+                
+                this.currentOperand = computation.toString();
+                this.operation = undefined;
+                this.previousOperand = '';
+                this.history = `${prev} ${this.operation} ${current} = ${computation}`;
+                this.updateHistory();
+            }
+            
+            getDisplayNumber(number) {
+                const stringNumber = number.toString();
+                const integerDigits = parseFloat(stringNumber.split('.')[0]);
+                const decimalDigits = stringNumber.split('.')[1];
+                let integerDisplay;
+                
+                if (isNaN(integerDigits)) {
+                    integerDisplay = '';
+                } else {
+                    integerDisplay = integerDigits.toLocaleString('en', {
+                        maximumFractionDigits: 0
+                    });
+                }
+                
+                if (decimalDigits != null) {
+                    return `${integerDisplay}.${decimalDigits}`;
+                } else {
+                    return integerDisplay;
+                }
+            }
+            
+            updateDisplay() {
+                this.currentOperandTextElement.innerText = this.getDisplayNumber(this.currentOperand);
+                if (this.operation != null) {
+                    this.previousOperandTextElement.innerText = 
+                        `${this.getDisplayNumber(this.previousOperand)} ${this.operation}`;
+                } else {
+                    this.previousOperandTextElement.innerText = this.previousOperand;
+                }
+            }
+            
+            updateHistory() {
+                this.historyElement.innerText = this.history;
+            }
+        }
+        
+        // DOM Elements
+        const numberButtons = document.querySelectorAll('[data-number]');
+        const operationButtons = document.querySelectorAll('[data-operation]');
+        const equalsButton = document.querySelector('[data-action="calculate"]');
+        const deleteButton = document.querySelector('[data-action="delete"]');
+        const clearButton = document.querySelector('[data-action="clear"]');
+        const signButton = document.querySelector('[data-action="sign"]');
+        const functionButtons = document.querySelectorAll('[data-function]');
+        const previousOperandTextElement = document.getElementById('previous-operand');
+        const currentOperandTextElement = document.getElementById('current-operand');
+        const historyElement = document.getElementById('history');
+        
+        // Calculator instance
+        const calculator = new Calculator(
+            previousOperandTextElement, 
+            currentOperandTextElement,
+            historyElement
+        );
+        
+        // Event Listeners
+        numberButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                calculator.appendNumber(button.innerText);
+                calculator.updateDisplay();
+            });
+        });
+        
+        operationButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                if (button.dataset.operation) {
+                    calculator.chooseOperation(button.dataset.operation);
+                    calculator.updateDisplay();
+                } else {
+                    calculator.appendNumber(button.dataset.operation);
+                    calculator.updateDisplay();
+                }
+            });
+        });
+        
+        equalsButton.addEventListener('click', () => {
+            calculator.calculate();
+            calculator.updateDisplay();
+        });
+        
+        clearButton.addEventListener('click', () => {
+            calculator.clear();
+            calculator.updateDisplay();
+        });
+        
+        deleteButton.addEventListener('click', () => {
+            calculator.delete();
+            calculator.updateDisplay();
+        });
+        
+        signButton.addEventListener('click', () => {
+            calculator.toggleSign();
+            calculator.updateDisplay();
+        });
+        
+        functionButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                calculator.calculateScientific(button.dataset.function);
+                calculator.updateDisplay();
+            });
+        });
+    </script>
+</body>
+</html>
